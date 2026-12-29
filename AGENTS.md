@@ -26,7 +26,7 @@ uv run manage.py test <app>.tests.<TestCase>.<test_name>   # single test
 uv run mypy .                    # type check
 ```
 
-No linter or CI is configured yet.
+CI (`.github/workflows/ci.yml`) runs tests, mypy and `check --deploy` on PRs and `main`. No linter is configured.
 
 ## Architecture
 
@@ -34,3 +34,17 @@ No linter or CI is configured yet.
 - `engagement`: `Rating` (1-5, one per user per place) and `SavedPlace`; `accounts`: registration and login by username or email.
 - Opening hours older than 90 days (or unverified) are excluded from the open-now/open-on filters.
 - Deployed on Fly.io (`fly.toml`, `Dockerfile`; SQLite on a volume at `/data`, migrations run at container start). The map uses OSM tiles: keep the Referer (`SECURE_REFERRER_POLICY`) and the linked attribution.
+
+## Deployment (Fly.io, manual)
+
+Full runbook, secrets, operations and gotchas: `@context/changes/mvp-implementation/decisions-and-deployment.md`. Decisions and deferred findings live in the same file. Run Fly commands yourself or get explicit approval first; they create billable resources.
+
+```bash
+fly auth whoami                                  # confirm the Fly account
+fly deploy --app gdzienasniadanie --remote-only --ha=false   # release (one machine only: SQLite on one volume)
+fly ssh console --app gdzienasniadanie -C "uv run --no-dev manage.py import_places"       # seed (first deploy)
+fly ssh console --app gdzienasniadanie -C "uv run --no-dev manage.py createsuperuser"     # admin (interactive)
+fly scale count 0 --app gdzienasniadanie --yes   # take down, keeps volume and data
+```
+
+One-time setup: `fly apps create`, `fly volumes create data --region fra --size 1`, `fly secrets set DJANGO_SECRET_KEY=... [DJANGO_CONTACT_EMAIL=...]`. Region `waw` no longer exists; the app uses `fra`. Migrations run at container start (not as a release command). Verify after deploy: `/privacy/` returns 200 with `referrer-policy: strict-origin-when-cross-origin`, `/api/places/` returns places.
