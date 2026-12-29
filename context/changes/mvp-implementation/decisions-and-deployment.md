@@ -53,7 +53,7 @@ Decided by the implementer, assumptions to revisit:
 - Rate/Save views are `login_required` + `require_POST`: an expired session sends the user to login, then back to a GET that returns 405.
 - Login timing can reveal whether an email is registered (email path skips the dummy password hash).
 - Email uniqueness is enforced only in the form, not by a DB constraint.
-- Deploy workflow does not wait for CI and uses unpinned `setup-flyctl@master` and `uv:latest` (Dockerfile).
+- Deploy job uses unpinned `setup-flyctl@master` and `uv:latest` (Dockerfile).
 - A place with verified-but-empty hours shows "Closed now" instead of "hours unknown".
 
 ## 5. Open PRD questions still open
@@ -112,10 +112,10 @@ Threshold value (#1, assumed 3), how hours stay current (#2: today only admin ed
 
 ### Auto-deploy from GitHub (not yet enabled)
 
-1. The repo is pushed to `mciucodedev/10xDevs4.0`; `.github/workflows/ci.yml` (tests, mypy, `check --deploy`) runs on pull requests and pushes to `main`; `deploy.yml` runs `fly deploy --remote-only` on pushes to `main`.
+1. The repo is pushed to `mciucodedev/10xDevs4.0`; `.github/workflows/ci.yml` (tests, mypy, `check --deploy`) runs on pull requests and pushes to `main`; its `deploy` job runs `fly deploy --remote-only --ha=false` on pushes to `main`, after the tests pass and only when the repo variable `FLY_DEPLOY_ENABLED` is `true`.
 2. Create a deploy token: `fly tokens create deploy --app gdzienasniadanie` (prints once).
 3. Store it as a repo secret named `FLY_API_TOKEN`: `gh secret set FLY_API_TOKEN --repo mciucodedev/10xDevs4.0` (paste the token when prompted), or Settings > Secrets and variables > Actions on github.com.
-4. Before enabling, address the "deploy does not wait for CI" minor (section 4), otherwise a push to `main` deploys even if CI fails. Note the deploy workflow runs `fly deploy` without `--ha=false`; add it (or keep `fly scale count 1`) so a second machine with its own empty SQLite volume is never created.
+4. Turn it on: `gh variable set FLY_DEPLOY_ENABLED --body true --repo mciucodedev/10xDevs4.0`. Without it the deploy job is skipped.
 5. Pushing workflow files needs a GitHub token with the `workflow` scope (see section 6).
 
 ### Known gotchas
@@ -129,6 +129,6 @@ Threshold value (#1, assumed 3), how hours stay current (#2: today only admin ed
 
 1. Redeploy to Fly when ready (section 7), create the admin user, set `DJANGO_CONTACT_EMAIL`, and try register/rate/save/submit on the live site.
 2. Curate the real seed (replace or extend `places/data/seed.json`; verify hours and tag food types) before sharing the site; the 90-day rule makes unverified data fall out of the hours filters.
-3. Gate the deploy workflow on CI and pin tool versions, then add `FLY_API_TOKEN`.
+3. Pin deploy tool versions, then add `FLY_API_TOKEN` and `FLY_DEPLOY_ENABLED` (the deploy job already waits for the tests).
 4. Fix the deferred minors that affect real users first: the 405-after-login case and the map JS error/ordering issues.
 5. Answer the PRD open questions that block the next milestone (success metric, guardrail, FR-009 later).
