@@ -3,8 +3,10 @@ from datetime import time
 from typing import cast
 
 from django.conf import settings
+from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.models import User
+from django.core.exceptions import PermissionDenied
 from django.http import HttpRequest, HttpResponse, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
@@ -103,6 +105,7 @@ def place_detail(request: HttpRequest, pk: int) -> HttpResponse:
     return render(request, "places/detail.html", {
         "place": place, "hours": by_day, "avg_rating": avg, "rating_count": count,
         "is_open": is_open_at(place, timezone.now()), "hours_stale": place.hours_are_stale(timezone.localdate()), "user_rating": user_rating, "is_saved": is_saved,
+        "can_manage": place.is_owned_by(request.user.pk),
     })
 
 
@@ -120,4 +123,37 @@ def place_new(request: HttpRequest) -> HttpResponse:
         place.save()
         form.save_m2m()
         return redirect("place-detail", pk=place.pk)
-    return render(request, "places/submit.html", {"form": form})
+    return render(request, "places/submit.html", {
+        "form": form, "heading": "Add a place", "submit_label": "Publish",
+    })
+
+
+def _own_place_or_403(request: HttpRequest, pk: int) -> Place:
+    place = get_object_or_404(Place, pk=pk)
+    if not place.is_owned_by(request.user.pk):
+        raise PermissionDenied
+    return place
+
+
+@login_required
+def place_edit(request: HttpRequest, pk: int) -> HttpResponse:
+    place = _own_place_or_403(request, pk)
+    form = PlaceSubmissionForm(request.POST or None, instance=place)
+    if request.method == "POST" and form.is_valid():
+        form.save()
+        return redirect("place-detail", pk=pk)
+    return render(request, "places/submit.html", {
+        "form": form, "heading": "Edit place", "submit_label": "Save changes",
+    })
+
+
+@login_required
+def place_delete(request: HttpRequest, pk: int) -> HttpResponse:
+    place = _own_place_or_403(request, pk)
+    if place.used_by_others():
+        return render(request, "places/confirm_delete.html", {"place": place, "blocked": True}, status=409)
+    if request.method == "POST":
+        place.delete()
+        messages.success(request, f"{place.name} was deleted.")
+        return redirect("map")
+    return render(request, "places/confirm_delete.html", {"place": place})

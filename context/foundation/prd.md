@@ -84,6 +84,7 @@ First flow as described: open the site on a Sunday morning, see a map of Kraków
 ### Contribution and administration
 - FR-010: User who meets the ratings threshold can submit a new place (name, location, food types, optional Instagram link); it is published immediately. Priority: must-have
   > Socrates: Counter-argument: none; stands as written (publish-immediately applied through FR-011 resolution).
+- FR-014: User can edit a place they submitted, and delete it while no other user has rated or saved it. Priority: must-have (added 2026-12-29)
 - FR-011: Admin can edit or remove any published place, including user-submitted ones. Priority: must-have
   > Socrates: Counter-argument considered: "approval step may be unnecessary at friend scale". Resolution: approval queue dropped; submissions publish directly and admin removes bad entries.
 - FR-012: Admin can load the initial 30-50 places through an import, with no create-place admin screen. Priority: must-have
@@ -112,7 +113,7 @@ Location is the key driver: a good commute and the freedom to choose visually. D
 Registered login for users (sign-in method not yet decided; sign-up/sign-in details deferred).
 
 - Anonymous visitor: can browse the map and use filters; cannot rate, save or submit.
-- Registered user: can rate places and keep a saved list. Submitting new places is limited to logged-in users who meet a ratings threshold (threshold not yet defined; submissions publish directly).
+- Registered user: can rate places and keep a saved list. Submitting new places is limited to logged-in users who meet a ratings threshold (threshold not yet defined; submissions publish directly). Can edit their own submitted places, and delete them while nobody else has rated or saved them.
 - Admin: can edit and remove published places, including user-submitted ones.
 
 An unauthenticated visitor who attempts a gated action (rating, saving, submitting) is prompted to log in.

@@ -38,6 +38,17 @@ class Place(models.Model):
             return True
         return today - self.hours_verified_at > timedelta(days=HOURS_MAX_AGE_DAYS)
 
+    def is_owned_by(self, user_id: int | None) -> bool:
+        return user_id is not None and self.created_by_id == user_id
+
+    def used_by_others(self) -> bool:
+        """Has anyone but the submitter rated or saved this place?"""
+        ratings, saves = self.ratings.all(), self.saved_by.all()
+        if self.created_by_id is not None:
+            ratings = ratings.exclude(user_id=self.created_by_id)
+            saves = saves.exclude(user_id=self.created_by_id)
+        return ratings.exists() or saves.exists()
+
 
 class OpeningInterval(models.Model):
     """One opening interval on a weekday (0=Mon..6=Sun); closes <= opens means past midnight."""
