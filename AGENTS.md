@@ -2,7 +2,7 @@
 
 ## Project: gdzienasniadanie.pl
 
-Map-based breakfast finder for Kraków (login, ratings, saved lists, admin-edited places). Solo, after-hours project with a hard deadline of 2026-12-06. Scope and requirements: `@context/foundation/prd.md`; stack decision, rationale and deployment plan: `@context/foundation/tech-stack.md`; scaffold log: `@context/changes/bootstrap-verification/verification.md`.
+Map-based breakfast finder for Kraków (login, ratings, saved lists, admin-edited places). Solo, after-hours project with a hard deadline of 2027-01-10. Scope and requirements: `@context/foundation/prd.md`; stack decision, rationale and deployment plan: `@context/foundation/tech-stack.md`; infrastructure, roadmap and test plan: `infrastructure.md`, `roadmap.md`, `test-plan.md` in `context/foundation/`; scaffold log: `@context/changes/bootstrap-verification/verification.md`.
 
 ## Tripwires
 

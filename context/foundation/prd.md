@@ -11,7 +11,7 @@ target_scale:
   # TODO: target_scale.data_volume — see Open Questions
 timeline_budget:
   mvp_weeks: 3
-  hard_deadline: 2026-12-06
+  hard_deadline: 2027-01-10
   after_hours_only: true
 ---
 
@@ -110,10 +110,10 @@ Location is the key driver: a good commute and the freedom to choose visually. D
 
 ## Access Control
 
-Registered login for users (sign-in method not yet decided; sign-up/sign-in details deferred).
+Registered login for users: username or email, with a password.
 
 - Anonymous visitor: can browse the map and use filters; cannot rate, save or submit.
-- Registered user: can rate places and keep a saved list. Submitting new places is limited to logged-in users who meet a ratings threshold (threshold not yet defined; submissions publish directly). Can edit their own submitted places, and delete them while nobody else has rated or saved them.
+- Registered user: can rate places and keep a saved list. Submitting new places is limited to logged-in users who meet a ratings threshold (3 rated places; submissions publish directly). Can edit their own submitted places, and delete them while nobody else has rated or saved them.
 - Admin: can edit and remove published places, including user-submitted ones.
 
 An unauthenticated visitor who attempts a gated action (rating, saving, submitting) is prompted to log in.
@@ -136,16 +136,16 @@ Non-functional:
 
 ## Open Questions
 
-1. **What is the ratings threshold that unlocks submitting a place (e.g. a minimum number of places the user has rated)?** — Owner: user. Block: no. (FR-010)
+1. **What is the ratings threshold that unlocks submitting a place (e.g. a minimum number of places the user has rated)?** — Owner: user. Block: no. (FR-010) **Resolved 2026-11-08: ratings for 3 distinct places.**
 2. **How are opening hours kept current for seeded and submitted places?** — Owner: user. (FR-002; NFR sets a 90-day maximum age)
-3. **Which breakfast categories are in the MVP beyond sweet / vegan / vegetarian, and who tags a place?** — Owner: user. (FR-003)
+3. **Which breakfast categories are in the MVP beyond sweet / vegan / vegetarian, and who tags a place?** — Owner: user. (FR-003) **Resolved 2026-11-08: only sweet, vegan and vegetarian; the admin tags places, and submitters may tag their own.**
 4. **What exactly does the place details view show vs. linking out to Google Maps?** — Owner: user. (FR-005)
-5. **What is the rating scale, and how are early ratings handled at cold start?** — Owner: user. (FR-007)
+5. **What is the rating scale, and how are early ratings handled at cold start?** — Owner: user. (FR-007) **Resolved 2026-11-08: integers 1-5, one rating per user and place; unrated places show "no ratings yet" and are left out by the rating filter unless "Include unrated" is ticked.**
 6. **How should the privacy/legal/security guardrail be made measurable** (e.g. data-protection obligations for accounts, terms of use of the place-data sources, security of login)? — Owner: user. Missing measurable form of the Guardrail and NFR.
-7. **Is distance ordering (FR-013) by straight-line distance acceptable in the MVP, given that choosing visually on the map is also a priority?** — Owner: user. Resolve when scoping the first milestone.
+7. **Is distance ordering (FR-013) by straight-line distance acceptable in the MVP, given that choosing visually on the map is also a priority?** — Owner: user. Resolve when scoping the first milestone. **Resolved 2026-11-08: yes, straight-line distance.**
 8. **Publishing submissions directly: is reactive abuse handling acceptable?** — Mitigation named by the user: logged-in users with a ratings threshold. Owner: user. (FR-010, FR-011)
 9. **What are the target `qps` and `data_volume` ballparks?** — Not asked during shaping; maximum users stated as about 5,000. Owner: user.
 10. **What is a measurable target for the Primary success criterion?** — The user's wording has no numeric target. Owner: user.
 11. **Which further acceptance criteria and user stories are needed?** — Only US-01 was written, from the described flow. Owner: user.
-12. **What sign-in method will be used?** — Deferred in shaping. Owner: user, resolved at stack selection.
+12. **What sign-in method will be used?** — Deferred in shaping. Owner: user, resolved at stack selection. **Resolved 2026-11-08: username or email, with a password.**
 13. **Quality cross-check carry-over:** all required elements were present; the user accepted finishing with questions 1, 2, 3, 5 and 6 above still open.
