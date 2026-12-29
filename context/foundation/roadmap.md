@@ -30,7 +30,7 @@ Written on 2026-12-29, after most of the MVP was built. Done items are reconstru
 |---|---|---|---|---|
 | S6 | The site is public again, with an admin and a contact address | ready | Owner's Fly login and approval of costs | Flows were never tried by hand on the live site |
 | S7 | Opening hours and food types of the seeded places are verified | ready | S6 | Hours fall out of the filters 90 days after import |
-| S8 | Known rough edges are gone: error 405 after an expired login, stale map responses | ready | None | Low |
+| S8 | Known rough edges are gone: error 405 after an expired login, a leftover map error message | ready | None | Low |
 | S9 | A user marks "I'm going here today" | proposed | FR-009 decision | Nice-to-have; may see little use |
 
 ## Parked

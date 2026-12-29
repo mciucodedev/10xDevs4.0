@@ -3,7 +3,7 @@ from datetime import time
 from django.contrib.auth.models import User
 from django.test import tag
 from django.utils import timezone
-from playwright.sync_api import expect
+from playwright.sync_api import Route, expect
 
 from e2e.base import BrowserTestCase
 from engagement.models import Rating
@@ -32,7 +32,12 @@ class UserFlowTests(BrowserTestCase):
         """Risk R1 in context/foundation/test-plan.md."""
         make_place("Vegan Open", "vegan", open_all_week=True)
         make_place("Sweet Open", "sweet", open_all_week=True)
-        make_place("Vegan Closed", "vegan")
+        closed = make_place("Vegan Closed", "vegan")
+        # Verified today, so only the opening hours can exclude it: open solely three days from now.
+        today = timezone.localdate()
+        Place.objects.filter(pk=closed.pk).update(hours_verified_at=today)
+        OpeningInterval.objects.create(
+            place=closed, weekday=(today.weekday() + 3) % 7, opens=time(8), closes=time(14))
         results = self.page.locator("#results li")
 
         self.page.goto(self.live_server_url)
@@ -45,6 +50,33 @@ class UserFlowTests(BrowserTestCase):
         self.page.locator("#results").get_by_role("link", name="Vegan Open").click()
         expect(self.page.get_by_role("heading", name="Vegan Open")).to_be_visible()
         expect(self.page.get_by_text("Open now", exact=True)).to_be_visible()
+
+    def test_late_response_does_not_replace_newer_results(self) -> None:
+        """Risk R1: a slow answer to an earlier filter must not overwrite the current one."""
+        make_place("Vegan Open", "vegan", open_all_week=True)
+        make_place("Sweet Open", "sweet", open_all_week=True)
+        held: list[Route] = []
+
+        def hold_first_filter(route: Route) -> None:
+            if "open_now=1" in route.request.url and "food=" not in route.request.url:
+                held.append(route)
+            else:
+                route.continue_()
+
+        self.page.route("**/api/places/**", hold_first_filter)
+        results = self.page.locator("#results li")
+        self.page.goto(self.live_server_url)
+        expect(results).to_have_count(2)
+        self.page.get_by_label("Open now").check()
+        self.page.get_by_label("Vegan", exact=True).check()
+        expect(results).to_have_count(1)
+
+        with self.page.expect_response(lambda r: "food=" not in r.url and "open_now=1" in r.url) as late:
+            held[0].continue_()
+        late.value.finished()
+        self.page.wait_for_timeout(200)  # give the page time to (wrongly) render it
+        expect(results).to_have_count(1)
+        expect(results).to_contain_text("Vegan Open")
 
     def test_no_match_shows_empty_state(self) -> None:
         make_place("Sweet", "sweet")

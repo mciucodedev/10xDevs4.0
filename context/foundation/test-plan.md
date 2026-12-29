@@ -10,7 +10,7 @@ Risk-based: tests protect what a user would lose, not files. Written by hand fol
 
 ## 1. Baseline
 
-- 115 Django tests across `places`, `engagement`, `accounts` and `config`: model and service logic, plus HTTP tests through the Django test client.
+- 116 Django tests across `places`, `engagement`, `accounts` and `config`: model and service logic, plus HTTP tests through the Django test client.
 - Before this plan nothing ran the page in a browser, so `places/static/places/map.js`, which draws the main screen, was untested.
 - CI had never run on GitHub, and its settings failed 53 of the then 106 tests. Fixed on 2026-12-29.
 
@@ -18,7 +18,7 @@ Risk-based: tests protect what a user would lose, not files. Written by hand fol
 
 | ID | What goes wrong for the user | Impact | Likelihood | Source | Cheapest layer | Status |
 |---|---|---|---|---|---|---|
-| R1 | A visitor filters "open now + vegan" and the map shows places that do not match, or nothing at all | High | Medium | PRD US-01, FR-002, FR-003; untested JS | Browser (e2e) | Covered: `test_visitor_filters_map_and_opens_matching_place`, `test_no_match_shows_empty_state` |
+| R1 | A visitor filters "open now + vegan" and the map shows places that do not match, or nothing at all | High | Medium | PRD US-01, FR-002, FR-003; untested JS | Browser (e2e) | Covered: `test_visitor_filters_map_and_opens_matching_place`, `test_no_match_shows_empty_state`, `test_late_response_does_not_replace_newer_results`; opening hours also in `test_open_now_excludes_verified_place_that_is_closed` |
 | R2 | A user edits or deletes someone else's place, or removes other people's ratings along with their own place (abuse case) | High | Medium | PRD FR-014, Access Control | HTTP | Covered: `ManageOwnPlaceTests` |
 | R3 | Outdated opening hours are presented as "open now" | High | High | PRD NFR (90 days), FR-002 | Service | Covered: `HoursFreshnessTests`, `StaleHoursTests`, `StaleDisplayTests` |
 | R4 | A crafted place name runs script in other visitors' browsers (abuse case) | High | Low | FR-010 publishes immediately | HTTP | Detail page covered: `test_detail_escapes_user_supplied_name`. The map builds text with `textContent`, without a test |
@@ -28,8 +28,8 @@ Risk-based: tests protect what a user would lose, not files. Written by hand fol
 ## 3. Rollout
 
 1. **CI that runs** the existing suite with working settings. Done.
-2. **Browser tests** for R1 and R6. Done. Checked by breaking the food filter and the marker clearing: the R1 tests failed both times.
-3. **After the MVP:** stale-response ordering in `map.js`, script injection through the map list (R4).
+2. **Browser tests** for R1 and R6. Done. Checked by breaking the food filter, the opening-hours check and the marker clearing: the R1 tests failed each time.
+3. **After the MVP:** script injection through the map list (R4).
 
 ## 4. Stack
 

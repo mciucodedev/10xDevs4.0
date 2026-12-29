@@ -91,6 +91,12 @@ class SearchTests(TestCase):
         result = search_places(make_filter(open_now_at=MON_10, food_types=frozenset({"vegan"})))
         self.assertEqual([r.place.name for r in result], ["open vegan"])
 
+    def test_open_now_excludes_verified_place_that_is_closed(self) -> None:
+        make_place("open", hours=[(0, "08:00", "14:00")])
+        make_place("opens later", hours=[(0, "12:00", "14:00")])
+        result = search_places(make_filter(open_now_at=MON_10))
+        self.assertEqual([r.place.name for r in result], ["open"])
+
     def test_food_types_match_any_selected(self) -> None:
         make_place("a", types=["vegan"])
         make_place("b", types=["sweet"])

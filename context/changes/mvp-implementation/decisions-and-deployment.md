@@ -48,7 +48,7 @@ Decided by the implementer, assumptions to revisit:
 
 ## 4. Deferred minor findings (not fixed)
 
-- Map JS: after a failed fetch the error text can replace the later empty-state text; stale responses can overwrite newer results (no request ordering / abort).
+- Map JS: after a failed fetch the error text can replace the later empty-state text.
 - Choosing a day without a time silently drops the open-on filter.
 - Rate/Save views are `login_required` + `require_POST`: an expired session sends the user to login, then back to a GET that returns 405.
 - Login timing can reveal whether an email is registered (email path skips the dummy password hash).
@@ -66,7 +66,6 @@ Threshold value (#1, assumed 3), how hours stay current (#2: today only admin ed
 - CLI-managed skills (`.claude/skills`, `.agents/skills`, `.claude/prompts`, `skills-lock.json`, `.10x-cli.json`) are **included** in the repo.
 - Never commit `.env` or `db.sqlite3` (both ignored). A scan found no secrets in the tree or history.
 - First push needed the `workflow` scope on the GitHub token (`gh auth refresh -h github.com -s workflow`), because the repo contains `.github/workflows/`.
-- GitHub CLI was signed in as a different account than the repo owner, and `~/.ssh/config` pointed `github.com` at a non-existent key `~/.ssh/id_ed25519`; two keys exist (`id_ed25519_personal`, `id_ed25519_agh`). Pick the right account/key before pushing from a new machine.
 
 ## 7. Fly.io runbook (manual)
 
