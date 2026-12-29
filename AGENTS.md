@@ -21,17 +21,21 @@ uv sync                          # install deps into .venv
 uv run manage.py runserver       # dev server
 uv run manage.py migrate         # apply migrations
 uv run manage.py startapp <name> # new app
-uv run manage.py test            # all tests
+uv run manage.py test --exclude-tag e2e   # fast tests, no browser
+uv run manage.py test --tag e2e           # browser tests (needs internet; once: uv run playwright install chromium,
+                                          # or set E2E_BROWSER_CHANNEL=chrome to use an installed Chrome)
 uv run manage.py test <app>.tests.<TestCase>.<test_name>   # single test
 uv run mypy .                    # type check
 ```
 
-CI (`.github/workflows/ci.yml`) runs tests, mypy and `check --deploy` on PRs and `main`. No linter is configured.
+CI (`.github/workflows/ci.yml`) runs tests, browser tests, mypy and `check --deploy` on PRs and `main`. No linter is configured.
 
 ## Architecture
 
 - `places`: `Place`/`FoodType`/`OpeningInterval` models, `services.py` (pure open-now, distance and filter logic behind the map API `/api/places/`), seed import `import_places` (`places/data/seed.json`, from OpenStreetMap, ODbL).
 - `engagement`: `Rating` (1-5, one per user per place) and `SavedPlace`; `accounts`: registration and login by username or email.
+- `places`: users can edit places they submitted, and delete them while nobody else has rated or saved them; everything else is admin-only.
+- `e2e`: Playwright browser tests (`BrowserTestCase`, tag `e2e`); which risks to cover is set in `context/foundation/test-plan.md`.
 - Opening hours older than 90 days (or unverified) are excluded from the open-now/open-on filters.
 - Deployed on Fly.io (`fly.toml`, `Dockerfile`; SQLite on a volume at `/data`, migrations run at container start). The map uses OSM tiles: keep the Referer (`SECURE_REFERRER_POLICY`) and the linked attribution.
 

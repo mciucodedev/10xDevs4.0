@@ -18,17 +18,17 @@ Risk-based: tests protect what a user would lose, not files. Written by hand fol
 
 | ID | What goes wrong for the user | Impact | Likelihood | Source | Cheapest layer | Status |
 |---|---|---|---|---|---|---|
-| R1 | A visitor filters "open now + vegan" and the map shows places that do not match, or nothing at all | High | Medium | PRD US-01, FR-002, FR-003; untested JS | Browser (e2e) | Planned, phase 2 |
+| R1 | A visitor filters "open now + vegan" and the map shows places that do not match, or nothing at all | High | Medium | PRD US-01, FR-002, FR-003; untested JS | Browser (e2e) | Covered: `test_visitor_filters_map_and_opens_matching_place`, `test_no_match_shows_empty_state` |
 | R2 | A user edits or deletes someone else's place, or removes other people's ratings along with their own place (abuse case) | High | Medium | PRD FR-014, Access Control | HTTP | Covered: `ManageOwnPlaceTests` |
 | R3 | Outdated opening hours are presented as "open now" | High | High | PRD NFR (90 days), FR-002 | Service | Covered: `HoursFreshnessTests`, `StaleHoursTests`, `StaleDisplayTests` |
 | R4 | A crafted place name runs script in other visitors' browsers (abuse case) | High | Low | FR-010 publishes immediately | HTTP | Detail page covered: `test_detail_escapes_user_supplied_name`. The map builds text with `textContent`, without a test |
 | R5 | A user rates twice and skews the average | Medium | Medium | PRD FR-007 | HTTP and DB constraint | Covered: `RateViewTests`, `AggregateTests` |
-| R6 | A user cannot get through add, edit and delete in the real interface | Medium | Low | PRD FR-010, FR-014 | Browser (e2e) | Planned, phase 2 |
+| R6 | A user cannot get through add, edit and delete in the real interface | Medium | Low | PRD FR-010, FR-014 | Browser (e2e) | Covered: `test_user_adds_edits_and_deletes_place` |
 
 ## 3. Rollout
 
 1. **CI that runs** the existing suite with working settings. Done.
-2. **Browser tests** for R1 and R6. In progress.
+2. **Browser tests** for R1 and R6. Done. Checked by breaking the food filter and the marker clearing: the R1 tests failed both times.
 3. **After the MVP:** stale-response ordering in `map.js`, script injection through the map list (R4).
 
 ## 4. Stack
@@ -52,7 +52,7 @@ No commit hooks: the suite takes seconds and one person works on the project.
 
 - **Business rule** (hours, distance, filters): `places/tests/test_services.py`, call `search_places` with a `PlaceFilter`. Pass a fixed, timezone-aware time.
 - **Access rule or form**: use the Django client with `force_login`; assert the status code and that the database did not change.
-- **Browser flow**: to be filled in with phase 2.
+- **Browser flow**: add a test to `e2e/test_user_flows.py` on `BrowserTestCase`. Create data through the ORM, act through labels and roles, assert with `expect(...)`, which waits. Never `sleep`.
 - **Prove the test**: break the rule on purpose, watch the test fail, then restore the code.
 
 ## 7. Not tested on purpose

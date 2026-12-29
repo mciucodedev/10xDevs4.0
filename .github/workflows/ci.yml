@@ -13,13 +13,23 @@ jobs:
       - uses: actions/checkout@v4
       - uses: astral-sh/setup-uv@v5
       - run: uv sync --frozen
-      - run: uv run manage.py test
+      - run: uv run manage.py test --exclude-tag e2e
         env:
           DJANGO_DEBUG: "1"  # otherwise SECURE_SSL_REDIRECT answers every test request with 301
       - run: uv run mypy .
       - run: uv run manage.py check --deploy --fail-level WARNING
+  e2e:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+      - run: uv sync --frozen
+      - run: uv run playwright install --with-deps chromium
+      - run: uv run manage.py test --tag e2e
+        env:
+          DJANGO_DEBUG: "1"
   deploy:
-    needs: [test]
+    needs: [test, e2e]
     if: github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.FLY_DEPLOY_ENABLED == 'true'
     runs-on: ubuntu-latest
     concurrency: deploy-group
