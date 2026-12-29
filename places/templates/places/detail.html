@@ -15,6 +15,7 @@
 <table>
   {% for day, spans in hours.items %}<tr><th align="left">{{ day }}</th><td>{% if spans %}{{ spans|join:", " }}{% else %}closed / unknown{% endif %}</td></tr>{% endfor %}
 </table>
+{% if can_manage %}<p><a href="{% url 'place-edit' place.pk %}">Edit</a> · <a href="{% url 'place-delete' place.pk %}">Delete</a></p>{% endif %}
 {% block actions %}{% endblock %}
 {% include "engagement/_actions.html" %}
 {% endblock %}

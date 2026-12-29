@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}Delete {{ place.name }} — gdzienasniadanie.pl{% endblock %}
+{% block content %}
+<h1>Delete {{ place.name }}?</h1>
+{% if blocked %}
+<p>Other people have rated or saved this place, so only an admin can remove it.</p>
+{% else %}
+<p>This removes the place from the map for everyone and cannot be undone.</p>
+<form method="post">{% csrf_token %}<button type="submit">Delete permanently</button></form>
+{% endif %}
+<p><a href="{% url 'place-detail' place.pk %}">Back to the place</a></p>
+{% endblock %}

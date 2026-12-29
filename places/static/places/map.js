@@ -52,11 +52,16 @@
     });
   }
 
+  var latestRequest = 0;
   function refresh() {
+    var request = ++latestRequest;  // answers can arrive out of order; only the newest may be shown
     fetch('/api/places/?' + params().toString())
       .then(function (res) { return res.json(); })
-      .then(render)
-      .catch(function () { empty.hidden = false; empty.textContent = 'Could not load places.'; });
+      .then(function (data) { if (request === latestRequest) render(data); })
+      .catch(function () {
+        if (request !== latestRequest) return;
+        empty.hidden = false; empty.textContent = 'Could not load places.';
+      });
   }
 
   function setOrigin(latlng, label) {
